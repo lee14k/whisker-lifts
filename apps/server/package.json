@@ -1,0 +1,36 @@
+{
+  "name": "@stronglifts/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.1",
+    "@stronglifts/db": "workspace:*",
+    "@trpc/server": "^11.0.0-rc.593",
+    "bcryptjs": "^2.4.3",
+    "drizzle-orm": "^0.36.0",
+    "fastify": "^5.1.0",
+    "jose": "^5.9.6",
+    "postgres": "^3.4.5",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^10.13.2",
+    "@trpc/client": "^11.0.0-rc.593",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.7.5",
+    "testcontainers": "^10.13.2",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}
