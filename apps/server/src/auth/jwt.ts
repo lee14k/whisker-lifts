@@ -26,9 +26,9 @@ export async function verifyToken(args: {
     const { payload } = await jwtVerify(args.token, keyFromSecret(args.secret), {
       algorithms: [ALG],
     });
-    const v = typeof payload.v === 'number' ? payload.v : -1;
-    if (v !== args.expectedVersion) return { ok: false, reason: 'wrong-version' };
-    return { ok: true, version: v };
+    if (typeof payload.v !== 'number') return { ok: false, reason: 'invalid' };
+    if (payload.v !== args.expectedVersion) return { ok: false, reason: 'wrong-version' };
+    return { ok: true, version: payload.v };
   } catch (err) {
     if (err instanceof errors.JOSEError) return { ok: false, reason: 'invalid' };
     throw err;
