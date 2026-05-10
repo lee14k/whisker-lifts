@@ -5,10 +5,12 @@ import { loadEnv } from './env.js';
 import { createDb } from './db.js';
 import { appRouter, type AppRouter } from './trpc/router.js';
 import { makeContextFactory } from './trpc/context.js';
+import { RateLimiter } from './auth/ratelimit.js';
 
 async function main() {
   const env = loadEnv();
   const { db, client } = createDb(env.DATABASE_URL);
+  const loginRateLimiter = new RateLimiter({ max: 5, windowMs: 15 * 60_000 });
 
   const app = Fastify({ logger: { level: env.NODE_ENV === 'production' ? 'info' : 'debug' } });
   await app.register(cookie);
@@ -17,7 +19,7 @@ async function main() {
     prefix: '/trpc',
     trpcOptions: {
       router: appRouter,
-      createContext: makeContextFactory({ env, db }),
+      createContext: makeContextFactory({ env, db, loginRateLimiter }),
     } satisfies FastifyTRPCPluginOptions<AppRouter>['trpcOptions'],
   });
 

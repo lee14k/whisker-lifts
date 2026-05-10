@@ -1,6 +1,7 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import type { Env } from '../env.js';
 import type { Db } from '../db.js';
+import type { RateLimiter } from '../auth/ratelimit.js';
 import { SESSION_COOKIE } from '../auth/cookie.js';
 import { verifyToken } from '../auth/jwt.js';
 
@@ -10,9 +11,10 @@ export interface AppContext {
   req: FastifyRequest;
   reply: FastifyReply;
   userAuthenticated: boolean;
+  loginRateLimiter: RateLimiter;
 }
 
-export function makeContextFactory(args: { env: Env; db: Db }) {
+export function makeContextFactory(args: { env: Env; db: Db; loginRateLimiter: RateLimiter }) {
   return async function createContext({
     req,
     res,
@@ -30,6 +32,13 @@ export function makeContextFactory(args: { env: Env; db: Db }) {
       });
       authed = result.ok;
     }
-    return { env: args.env, db: args.db, req, reply: res, userAuthenticated: authed };
+    return {
+      env: args.env,
+      db: args.db,
+      req,
+      reply: res,
+      userAuthenticated: authed,
+      loginRateLimiter: args.loginRateLimiter,
+    };
   };
 }
