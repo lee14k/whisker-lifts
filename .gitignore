@@ -4,3 +4,9 @@ dist/
 .env.local
 .DS_Store
 *.log
+build/
+coverage/
+.turbo/
+.vite/
+*.tsbuildinfo
+docker-data/
