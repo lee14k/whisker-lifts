@@ -207,8 +207,8 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "program_workout_exercises_program_workout_id_program_workouts_id_fk": {
-          "name": "program_workout_exercises_program_workout_id_program_workouts_id_fk",
+        "program_workout_exercises_program_workout_id_program_workouts_i": {
+          "name": "program_workout_exercises_program_workout_id_program_workouts_i",
           "tableFrom": "program_workout_exercises",
           "tableTo": "program_workouts",
           "columnsFrom": [
