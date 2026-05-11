@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS "write_log" (
 );
 --> statement-breakpoint
 DO $$ BEGIN
- ALTER TABLE "program_workout_exercises" ADD CONSTRAINT "program_workout_exercises_program_workout_id_program_workouts_id_fk" FOREIGN KEY ("program_workout_id") REFERENCES "public"."program_workouts"("id") ON DELETE cascade ON UPDATE no action;
+ ALTER TABLE "program_workout_exercises" ADD CONSTRAINT "program_workout_exercises_program_workout_id_program_workouts_i" FOREIGN KEY ("program_workout_id") REFERENCES "public"."program_workouts"("id") ON DELETE cascade ON UPDATE no action;
 EXCEPTION
  WHEN duplicate_object THEN null;
 END $$;

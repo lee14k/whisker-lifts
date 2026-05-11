@@ -8,6 +8,13 @@
       "when": 1778394842419,
       "tag": "0000_amazing_azazel",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1778469063034,
+      "tag": "0001_furry_forgotten_one",
+      "breakpoints": true
     }
   ]
 }

@@ -9,6 +9,7 @@ import {
   timestamp,
   date,
   unique,
+  foreignKey,
 } from 'drizzle-orm/pg-core';
 
 export const programs = pgTable('programs', {
@@ -18,16 +19,26 @@ export const programs = pgTable('programs', {
   archived: boolean('archived').notNull().default(false),
 });
 
-export const settings = pgTable('settings', {
-  id: integer('id').primaryKey().default(1),
-  weightUnit: text('weight_unit').notNull().default('kg'),
-  distanceUnit: text('distance_unit').notNull().default('km'),
-  defaultWarmupScheme: jsonb('default_warmup_scheme').notNull(),
-  defaultRestSeconds: integer('default_rest_seconds').notNull().default(180),
-  activeProgramId: uuid('active_program_id').references(() => programs.id),
-  weekdayHints: jsonb('weekday_hints').notNull(),
-  plateInventory: jsonb('plate_inventory').notNull(),
-});
+export const settings = pgTable(
+  'settings',
+  {
+    id: integer('id').primaryKey().default(1),
+    weightUnit: text('weight_unit').notNull().default('kg'),
+    distanceUnit: text('distance_unit').notNull().default('km'),
+    defaultWarmupScheme: jsonb('default_warmup_scheme').notNull(),
+    defaultRestSeconds: integer('default_rest_seconds').notNull().default(180),
+    activeProgramId: uuid('active_program_id'),
+    weekdayHints: jsonb('weekday_hints').notNull(),
+    plateInventory: jsonb('plate_inventory').notNull(),
+  },
+  (t) => ({
+    activeProgramFk: foreignKey({
+      name: 'settings_active_program_fk',
+      columns: [t.activeProgramId],
+      foreignColumns: [programs.id],
+    }),
+  }),
+);
 
 export const exercises = pgTable('exercises', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -49,25 +60,26 @@ export const programWorkouts = pgTable(
   'program_workouts',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    programId: uuid('program_id')
-      .notNull()
-      .references(() => programs.id, { onDelete: 'cascade' }),
+    programId: uuid('program_id').notNull(),
     position: integer('position').notNull(),
     name: text('name').notNull(),
   },
-  (t) => ({ uniqueOrder: unique().on(t.programId, t.position) }),
+  (t) => ({
+    uniqueOrder: unique().on(t.programId, t.position),
+    programFk: foreignKey({
+      name: 'program_workouts_program_fk',
+      columns: [t.programId],
+      foreignColumns: [programs.id],
+    }).onDelete('cascade'),
+  }),
 );
 
 export const programWorkoutExercises = pgTable(
   'program_workout_exercises',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    programWorkoutId: uuid('program_workout_id')
-      .notNull()
-      .references(() => programWorkouts.id, { onDelete: 'cascade' }),
-    exerciseId: uuid('exercise_id')
-      .notNull()
-      .references(() => exercises.id),
+    programWorkoutId: uuid('program_workout_id').notNull(),
+    exerciseId: uuid('exercise_id').notNull(),
     position: integer('position').notNull(),
     targetSets: integer('target_sets'),
     targetReps: integer('target_reps'),
@@ -75,28 +87,46 @@ export const programWorkoutExercises = pgTable(
     targetDurationSeconds: integer('target_duration_seconds'),
     startingWeight: numeric('starting_weight'),
   },
-  (t) => ({ uniqueOrder: unique().on(t.programWorkoutId, t.position) }),
+  (t) => ({
+    uniqueOrder: unique().on(t.programWorkoutId, t.position),
+    workoutFk: foreignKey({
+      name: 'pwe_workout_fk',
+      columns: [t.programWorkoutId],
+      foreignColumns: [programWorkouts.id],
+    }).onDelete('cascade'),
+    exerciseFk: foreignKey({
+      name: 'pwe_exercise_fk',
+      columns: [t.exerciseId],
+      foreignColumns: [exercises.id],
+    }),
+  }),
 );
 
-export const workoutSessions = pgTable('workout_sessions', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  programWorkoutId: uuid('program_workout_id').references(() => programWorkouts.id),
-  startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
-  completedAt: timestamp('completed_at', { withTimezone: true }),
-  notes: text('notes'),
-  status: text('status').notNull(), // 'in_progress' | 'completed' | 'abandoned'
-});
+export const workoutSessions = pgTable(
+  'workout_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    programWorkoutId: uuid('program_workout_id'),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    notes: text('notes'),
+    status: text('status').notNull(), // 'in_progress' | 'completed' | 'abandoned'
+  },
+  (t) => ({
+    workoutFk: foreignKey({
+      name: 'sessions_workout_fk',
+      columns: [t.programWorkoutId],
+      foreignColumns: [programWorkouts.id],
+    }),
+  }),
+);
 
 export const sessionExercises = pgTable(
   'session_exercises',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    sessionId: uuid('session_id')
-      .notNull()
-      .references(() => workoutSessions.id, { onDelete: 'cascade' }),
-    exerciseId: uuid('exercise_id')
-      .notNull()
-      .references(() => exercises.id),
+    sessionId: uuid('session_id').notNull(),
+    exerciseId: uuid('exercise_id').notNull(),
     position: integer('position').notNull(),
     plannedWeight: numeric('planned_weight'),
     plannedDistance: numeric('planned_distance'),
@@ -105,16 +135,26 @@ export const sessionExercises = pgTable(
     plannedSets: integer('planned_sets'),
     notes: text('notes'),
   },
-  (t) => ({ uniqueOrder: unique().on(t.sessionId, t.position) }),
+  (t) => ({
+    uniqueOrder: unique().on(t.sessionId, t.position),
+    sessionFk: foreignKey({
+      name: 'se_session_fk',
+      columns: [t.sessionId],
+      foreignColumns: [workoutSessions.id],
+    }).onDelete('cascade'),
+    exerciseFk: foreignKey({
+      name: 'se_exercise_fk',
+      columns: [t.exerciseId],
+      foreignColumns: [exercises.id],
+    }),
+  }),
 );
 
 export const sessionSets = pgTable(
   'session_sets',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    sessionExerciseId: uuid('session_exercise_id')
-      .notNull()
-      .references(() => sessionExercises.id, { onDelete: 'cascade' }),
+    sessionExerciseId: uuid('session_exercise_id').notNull(),
     setIndex: integer('set_index').notNull(),
     isWarmup: boolean('is_warmup').notNull().default(false),
     weight: numeric('weight'),
@@ -125,7 +165,14 @@ export const sessionSets = pgTable(
     notes: text('notes'),
     loggedAt: timestamp('logged_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => ({ uniqueOrder: unique().on(t.sessionExerciseId, t.setIndex) }),
+  (t) => ({
+    uniqueOrder: unique().on(t.sessionExerciseId, t.setIndex),
+    sessionExerciseFk: foreignKey({
+      name: 'sets_session_exercise_fk',
+      columns: [t.sessionExerciseId],
+      foreignColumns: [sessionExercises.id],
+    }).onDelete('cascade'),
+  }),
 );
 
 export const bodyweightEntries = pgTable('bodyweight_entries', {
