@@ -5,7 +5,8 @@ export default {
   out: './migrations',
   dialect: 'postgresql',
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? 'postgres://stronglifts:stronglifts@localhost:5432/stronglifts',
+    url:
+      process.env.DATABASE_URL ?? 'postgres://stronglifts:stronglifts@localhost:5432/stronglifts',
   },
   strict: true,
 } satisfies Config;

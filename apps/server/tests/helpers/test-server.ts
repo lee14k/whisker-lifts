@@ -68,7 +68,8 @@ export async function startTestServer(args: {
             const match = setCookie.match(/^([^=;]+)=([^;]*)/);
             if (match) {
               const [, name, value] = match;
-              if (value === '') cookieJar.delete(name); // server cleared it
+              if (value === '')
+                cookieJar.delete(name); // server cleared it
               else cookieJar.set(name, value);
             }
           }

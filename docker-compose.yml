@@ -7,11 +7,11 @@ services:
       POSTGRES_PASSWORD: stronglifts
       POSTGRES_DB: stronglifts
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - ./docker-data/postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U stronglifts"]
+      test: ['CMD-SHELL', 'pg_isready -U stronglifts']
       interval: 5s
       timeout: 5s
       retries: 5
