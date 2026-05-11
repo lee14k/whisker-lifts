@@ -70,6 +70,28 @@ importers:
         specifier: ^2.1.4
         version: 2.1.9(@types/node@22.19.18)
 
+  packages/api:
+    dependencies:
+      '@stronglifts/server':
+        specifier: workspace:*
+        version: link:../../apps/server
+    devDependencies:
+      '@fastify/cookie':
+        specifier: ^11.0.1
+        version: 11.0.2
+      fastify:
+        specifier: ^5.1.0
+        version: 5.8.5
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+
+  packages/core:
+    devDependencies:
+      typescript:
+        specifier: ^5.6.3
+        version: 5.9.3
+
   packages/db:
     dependencies:
       drizzle-orm:
