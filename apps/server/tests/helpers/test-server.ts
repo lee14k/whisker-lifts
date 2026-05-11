@@ -18,7 +18,10 @@ export interface TestServerHandle {
   stop: () => Promise<void>;
 }
 
-export async function startTestServer(args: { dbHandle: TestDbHandle }): Promise<TestServerHandle> {
+export async function startTestServer(args: {
+  dbHandle: TestDbHandle;
+  rateLimiterMax?: number;
+}): Promise<TestServerHandle> {
   const password = 'letmein123';
   const env: Env = {
     PORT: 0,
@@ -29,9 +32,9 @@ export async function startTestServer(args: { dbHandle: TestDbHandle }): Promise
     COOKIE_SECURE: false,
     NODE_ENV: 'test',
   };
-  const fastify = Fastify({ logger: false });
+  const fastify = Fastify({ logger: false, trustProxy: true });
   await fastify.register(cookie);
-  const loginRateLimiter = new RateLimiter({ max: 100, windowMs: 60_000 });
+  const loginRateLimiter = new RateLimiter({ max: args.rateLimiterMax ?? 100, windowMs: 60_000 });
   await fastify.register(fastifyTRPCPlugin, {
     prefix: '/trpc',
     trpcOptions: {
@@ -57,6 +60,8 @@ export async function startTestServer(args: { dbHandle: TestDbHandle }): Promise
             );
           }
           const res = await fetch(input, { ...init, headers });
+          // NOTE: this assumes a single Set-Cookie per response. Today only the `session` cookie is set;
+          // if a future cookie (e.g. CSRF token) lands, switch to `res.headers.getSetCookie()` (Node 20+).
           const setCookie = res.headers.get('set-cookie');
           if (setCookie) {
             // Capture only the name=value pair from the first segment.

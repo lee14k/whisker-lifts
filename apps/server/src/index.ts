@@ -12,7 +12,10 @@ async function main() {
   const { db, client } = createDb(env.DATABASE_URL);
   const loginRateLimiter = new RateLimiter({ max: 5, windowMs: 15 * 60_000 });
 
-  const app = Fastify({ logger: { level: env.NODE_ENV === 'production' ? 'info' : 'debug' } });
+  const app = Fastify({
+    logger: { level: env.NODE_ENV === 'production' ? 'info' : 'debug' },
+    trustProxy: true,
+  });
   await app.register(cookie);
 
   await app.register(fastifyTRPCPlugin, {
