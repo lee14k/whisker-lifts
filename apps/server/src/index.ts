@@ -32,6 +32,19 @@ async function main() {
     await client.end({ timeout: 5 });
   });
 
+  const shutdown = async (signal: string) => {
+    app.log.info({ signal }, 'shutdown requested');
+    try {
+      await app.close();
+      process.exit(0);
+    } catch (err) {
+      app.log.error({ err }, 'error during shutdown');
+      process.exit(1);
+    }
+  };
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+
   await app.listen({ host: '0.0.0.0', port: env.PORT });
 }
 
