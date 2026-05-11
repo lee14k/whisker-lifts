@@ -24,3 +24,5 @@ export type BodyweightEntry = typeof schema.bodyweightEntries.$inferSelect;
 export type InsertBodyweightEntry = typeof schema.bodyweightEntries.$inferInsert;
 export type WriteLog = typeof schema.writeLog.$inferSelect;
 export type InsertWriteLog = typeof schema.writeLog.$inferInsert;
+
+export { seedSettings } from './seed.js';

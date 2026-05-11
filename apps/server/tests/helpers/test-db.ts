@@ -1,7 +1,7 @@
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import { schema } from '@stronglifts/db';
+import { schema, seedSettings } from '@stronglifts/db';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +24,7 @@ export async function startTestDb(): Promise<TestDbHandle> {
   // Apply migrations
   const migrationsFolder = path.resolve(__dirname, '../../../../packages/db/migrations');
   await migrate(db, { migrationsFolder });
+  await seedSettings(db);
   return {
     databaseUrl,
     db,

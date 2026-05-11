@@ -6,11 +6,15 @@ import { createDb } from './db.js';
 import { appRouter, type AppRouter } from './trpc/router.js';
 import { makeContextFactory } from './trpc/context.js';
 import { RateLimiter } from './auth/ratelimit.js';
+import { seedSettings } from '@stronglifts/db';
 
 async function main() {
   const env = loadEnv();
   const { db, client } = createDb(env.DATABASE_URL);
   const loginRateLimiter = new RateLimiter({ max: 5, windowMs: 15 * 60_000 });
+
+  // Seed default settings row if it doesn't exist yet. Idempotent.
+  await seedSettings(db);
 
   const app = Fastify({
     logger: { level: env.NODE_ENV === 'production' ? 'info' : 'debug' },
@@ -27,6 +31,16 @@ async function main() {
   });
 
   app.get('/healthz', async () => ({ ok: true }));
+
+  app.get('/readyz', async (_req, reply) => {
+    try {
+      await client`SELECT 1`;
+      return { ok: true };
+    } catch (err) {
+      reply.code(503);
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  });
 
   app.addHook('onClose', async () => {
     await client.end({ timeout: 5 });

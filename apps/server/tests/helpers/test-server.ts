@@ -42,6 +42,15 @@ export async function startTestServer(args: {
       createContext: makeContextFactory({ env, db: args.dbHandle.db, loginRateLimiter }),
     } satisfies FastifyTRPCPluginOptions<AppRouter>['trpcOptions'],
   });
+  fastify.get('/readyz', async (_req, reply) => {
+    try {
+      await args.dbHandle.client`SELECT 1`;
+      return { ok: true };
+    } catch (err) {
+      reply.code(503);
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  });
   const address = await fastify.listen({ host: '127.0.0.1', port: 0 });
 
   const cookieJar = new Map<string, string>();
