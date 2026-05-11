@@ -23,7 +23,7 @@ export const authRouter = router({
     return { ok: true as const };
   }),
 
-  logout: protectedProcedure.mutation(({ ctx }) => {
+  logout: publicProcedure.mutation(({ ctx }) => {
     clearSessionCookie(ctx.reply, ctx.env.COOKIE_SECURE);
     return { ok: true as const };
   }),
