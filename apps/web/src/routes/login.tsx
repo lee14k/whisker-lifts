@@ -25,7 +25,9 @@ function LoginPage() {
       await navigate({ to: '/home' });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Login failed';
-      setError(message.includes('TOO_MANY_REQUESTS') ? 'Too many attempts. Try later.' : 'Wrong password.');
+      setError(
+        message.includes('TOO_MANY_REQUESTS') ? 'Too many attempts. Try later.' : 'Wrong password.',
+      );
     } finally {
       setSubmitting(false);
     }
@@ -35,7 +37,10 @@ function LoginPage() {
     <div style={{ maxWidth: 360, margin: '15vh auto', padding: 24 }}>
       <h1 style={{ fontSize: 28, marginBottom: 24 }}>Sign in</h1>
       <form onSubmit={onSubmit}>
-        <label htmlFor="password" style={{ display: 'block', marginBottom: 8, color: 'var(--muted)' }}>
+        <label
+          htmlFor="password"
+          style={{ display: 'block', marginBottom: 8, color: 'var(--muted)' }}
+        >
           Password
         </label>
         <input
@@ -52,7 +57,12 @@ function LoginPage() {
             {error}
           </p>
         )}
-        <button type="submit" className="primary" style={{ width: '100%', marginTop: 16 }} disabled={submitting}>
+        <button
+          type="submit"
+          className="primary"
+          style={{ width: '100%', marginTop: 16 }}
+          disabled={submitting}
+        >
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
       </form>

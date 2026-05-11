@@ -21,7 +21,14 @@ function HomePage() {
 
   return (
     <div style={{ padding: 24, maxWidth: 600, margin: '0 auto' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+      <header
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 24,
+        }}
+      >
         <h1 style={{ fontSize: 24, margin: 0 }}>Home</h1>
         <button onClick={onLogout}>Sign out</button>
       </header>
