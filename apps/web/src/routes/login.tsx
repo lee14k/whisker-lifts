@@ -22,6 +22,8 @@ function LoginPage() {
     setSubmitting(true);
     try {
       await trpcClient.auth.login.mutate({ password });
+      const { hydrateFromServer } = await import('../lib/bootstrap');
+      await hydrateFromServer();
       await navigate({ to: '/home' });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Login failed';

@@ -4,6 +4,8 @@ import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { routeTree } from './routeTree.gen';
 import { queryClient } from './lib/trpc';
+import { startSyncWorker } from './lib/sync-worker';
+import { hydrateFromServer } from './lib/bootstrap';
 import './styles.css';
 
 const router = createRouter({
@@ -17,6 +19,11 @@ declare module '@tanstack/react-router' {
     router: typeof router;
   }
 }
+
+startSyncWorker();
+void hydrateFromServer().catch(() => {
+  // Cache stays empty; the UI handles it.
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
